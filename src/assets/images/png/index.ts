@@ -1,0 +1,12 @@
+export {default as Ovel} from './ovel.png';
+export {default as ClickPicture} from './click-picture.png';
+export {default as BronzeStar} from './bronze.png';
+export {default as SilverStar} from './silver.png';
+export {default as GoldStar} from './gold.png';
+export {default as PlatinumStar} from './platinum.png';
+export {default as RewardCategory} from './rewardImag.png';
+export {default as Delete} from './delete.png';
+export {default as BronzeCard} from './bronzeCard.png';
+export {default as SilverCard} from './silverCard.png';
+export {default as GoldCrad} from './goldCrad.png';
+export {default as PlatinumCard} from './platinumCard.png';

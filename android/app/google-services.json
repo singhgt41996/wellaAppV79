@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "986786034704",
+    "project_id": "wplus-b4c1d",
+    "storage_bucket": "wplus-b4c1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986786034704:android:56f2e0a05a9c444c708695",
+        "android_client_info": {
+          "package_name": "com.wplus.loyalty"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCExlcIRgp_BKn0Pnd3kf2Hk5He3qUvp7s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

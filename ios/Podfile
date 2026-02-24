@@ -5,8 +5,43 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+def node_require(script)
+  # Resolve script with node to allow for hoisting
+  require Pod::Executable.execute_command('node', ['-p',
+    "require.resolve(
+      '#{script}',
+      {paths: [process.argv[1]]},
+    )", __dir__]).strip
+end
+
+node_require('react-native-permissions/scripts/setup.rb')
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
+
+setup_permissions([
+  # 'AppTrackingTransparency',
+  # 'Bluetooth',
+  # 'Calendars',
+  # 'CalendarsWriteOnly',
+  'Camera',
+  # 'Contacts',
+  # 'FaceID',
+  # 'LocationAccuracy',
+  # 'LocationAlways',
+  # 'LocationWhenInUse',
+  # 'MediaLibrary',
+  # 'Microphone',
+  # 'Motion',
+  'Notifications',
+  'PhotoLibrary',
+  # 'PhotoLibraryAddOnly',
+  # 'Reminders',
+  # 'Siri',
+  # 'SpeechRecognition',
+  # 'StoreKit',
+])
+
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -22,6 +57,8 @@ target 'wellaApp79' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+  pod 'FirebaseCore', :modular_headers => true;
+  pod 'GoogleUtilities', :modular_headers => true;
 
   post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
@@ -31,5 +68,66 @@ target 'wellaApp79' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    
+    # Fix React Native 0.79 module map conflicts
+    # These modules all share the same directory but need unique module names
+    puts "🔧 Fixing React Native 0.79 module map conflicts..."
+    
+    # Fix React Native 0.79.4 module map conflicts
+    # Issue: Multiple pods define modules with the same name in the same directory
+    
+    # Fix react_runtime directory conflicts
+    {
+      'Pods/Headers/Public/react_runtime/React-jsitooling.modulemap' => 'react_jsitooling',
+      'Pods/Target Support Files/React-jsitooling/React-jsitooling.modulemap' => 'react_jsitooling',
+      'Pods/Headers/Public/react_runtime/React-RuntimeCore.modulemap' => 'react_runtime_core',
+      'Pods/Target Support Files/React-RuntimeCore/React-RuntimeCore.modulemap' => 'react_runtime_core'
+    }.each do |path, new_module_name|
+      full_path = File.join(installer.sandbox.root, path)
+      next unless File.exist?(full_path)
+      
+      content = File.read(full_path)
+      # Replace module name and clean up directives
+      content = content.gsub(/^module react_runtime \{/, "module #{new_module_name} {")
+      content = content.gsub(/umbrella header/, 'header')
+      content = content.gsub(/\n  exclude header ".*"/, '')
+      content = content.gsub(/\n  module \* \{ export \* \}/, '')
+      File.write(full_path, content)
+      puts "   ✅ Fixed #{path} → #{new_module_name}"
+    end
+    
+    # Fix ReactCommon directory conflicts
+    {
+      'Pods/Headers/Public/ReactCommon/React-RuntimeApple.modulemap' => 'React_RuntimeApple',
+      'Pods/Target Support Files/React-RuntimeApple/React-RuntimeApple.modulemap' => 'React_RuntimeApple'
+    }.each do |path, new_module_name|
+      full_path = File.join(installer.sandbox.root, path)
+      next unless File.exist?(full_path)
+      
+      content = File.read(full_path)
+      # Replace module name and clean up directives
+      content = content.gsub(/^module ReactCommon \{/, "module #{new_module_name} {")
+      content = content.gsub(/umbrella header/, 'header')
+      content = content.gsub(/\n  exclude header ".*"/, '')
+      content = content.gsub(/\n  module \* \{ export \* \}/, '')
+      File.write(full_path, content)
+      puts "   ✅ Fixed #{path} → #{new_module_name}"
+    end
+    
+    # Simplify ReactCommon.modulemap (no name change, just clean up)
+    ['Pods/Headers/Public/ReactCommon/ReactCommon.modulemap', 
+     'Pods/Target Support Files/ReactCommon/ReactCommon.modulemap'].each do |path|
+      full_path = File.join(installer.sandbox.root, path)
+      next unless File.exist?(full_path)
+      
+      content = File.read(full_path)
+      content = content.gsub(/umbrella header/, 'header')
+      content = content.gsub(/\n  exclude header ".*"/, '')
+      content = content.gsub(/\n  module \* \{ export \* \}/, '')
+      File.write(full_path, content)
+      puts "   ✅ Fixed #{path}"
+    end
+    
+    puts "✨ Module map fixes applied successfully!"
   end
 end
